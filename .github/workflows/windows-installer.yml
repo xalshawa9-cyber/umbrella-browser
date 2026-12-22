@@ -1,0 +1,40 @@
+name: Windows x64 installer
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/windows-installer.yml"
+      - "Cargo.lock"
+      - "Cargo.toml"
+      - "crates/**"
+      - "installer/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions-rust-lang/setup-rust-toolchain@v1
+        with:
+          toolchain: stable
+      - name: Build Windows x64 application
+        run: cargo build --locked --release --target x86_64-pc-windows-msvc -p browser-ui
+      - name: Install NSIS
+        run: choco install nsis --yes --no-progress
+      - name: Create installer
+        shell: pwsh
+        run: |
+          & "${env:ProgramFiles(x86)}\NSIS\makensis.exe" `
+            "/DAPP_EXE=target\x86_64-pc-windows-msvc\release\umbrella.exe" `
+            "/DOUTPUT=target\x86_64-pc-windows-msvc\release\Umbrella-Setup-x64.exe" `
+            "installer\umbrella.nsi"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Umbrella-Windows-x64-Installer
+          path: target/x86_64-pc-windows-msvc/release/Umbrella-Setup-x64.exe
+          if-no-files-found: error

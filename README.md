@@ -47,6 +47,11 @@ target\release\umbrella.exe
 A debug build (`cargo build -p browser-ui`) is much faster to compile and
 fine for trying things out.
 
+The **Windows x64 installer** is built by the `Windows x64 installer` GitHub
+Actions workflow on pushes to `main` or by manually running the workflow. Its
+`Umbrella-Windows-x64-Installer` artifact contains `Umbrella-Setup-x64.exe`.
+The installer requires the Microsoft WebView2 runtime described above.
+
 Passing URLs opens them as tabs: `umbrella.exe https://example.com`. If
 Umbrella is already running, the URLs are handed to the open window instead
 of starting a second one.
